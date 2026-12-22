@@ -33,6 +33,7 @@ No official course submission instructions were found in the project or its hand
 - [x] Preprocessing and detection fixes committed and pushed (`171a2b6`): solid dark edge bands, light-on-dark inversion only, coloured-background outlines, caption and watermark removal in multi-object mode. The trained models are unchanged; RBF SVM v2 and the unknown-object gate are not part of the project.
 - [x] 51/51 tests pass on `171a2b6`.
 - [x] Documentation, reports and presentation synchronised with the fixes and pushed (`8111454`); the presentation was then redesigned as 10 slides and the speaker notes renumbered. The upload manifest is local only (not tracked).
+- [x] Deployed on Streamlit Community Cloud: <https://smart-sketch-recognition.streamlit.app/> (source: <https://github.com/moazahmed-official/smart-sketch-recognition>). Random Forest is a GitHub Release asset (`models-v1`) downloaded on first use with a SHA-256 check. The current suite has 56 tests.
 - [x] `.gitignore` excludes virtual environments, caches, secrets, logs and local sketch, result and demo folders.
 
 ## Run check
@@ -51,7 +52,7 @@ After committing, from the project folder:
 ```sh
 git archive --format=zip -o ../sketch_recognition.zip HEAD
 ```
-This holds tracked files only. It does not include the Random Forest model or its delivery ZIP; send those separately.
+This holds tracked files only. It does not include the Random Forest model or its delivery ZIP; the deployed app and a fresh clone fetch the model from the `models-v1` release, and the delivery ZIP is the offline alternative.
 
 ## Optional or still open
 - [ ] Independent real-sketch evaluation (`REAL_SKETCH_EVALUATION.md`). If not run, say it was not done. A small 17-image targeted check exists (7/16 → 9/16 correct single predictions) but guided the fixes and is not independent.

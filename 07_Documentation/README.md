@@ -1,5 +1,7 @@
 # Smart Sketch Recognition and Multi-Object Detection System
 
+**Live demo:** <https://smart-sketch-recognition.streamlit.app/> · **Source code:** <https://github.com/moazahmed-official/smart-sketch-recognition>
+
 ## Project Overview
 
 A Pattern Recognition project for classifying hand-drawn sketches
@@ -197,6 +199,6 @@ Marks whose longest side is under 2% of the page's longer side are ignored, so g
 
 ## Dashboard
 
-Install `requirements.txt` with Python 3.12. The dashboard must be run from the repository root: `streamlit run 09_Dashboard/app.py`. The dashboard includes Overview, Image Prediction, Feature Visualization, Batch Prediction, Prediction History, Model Comparison and K-Means Clustering. Batch prediction accepts up to 50 single images or 20 multi-object images, at most 10 MB each and 100 MB total; images are limited to 25 megapixels. History is kept only in the browser session and can disappear on refresh, reconnection or server restart.
+The dashboard is also deployed on Streamlit Community Cloud at <https://smart-sketch-recognition.streamlit.app/> (source: <https://github.com/moazahmed-official/smart-sketch-recognition>; see [deployment/DEPLOYMENT.md](../deployment/DEPLOYMENT.md)). To run it locally, install `requirements.txt` with Python 3.12. The dashboard must be run from the repository root: `streamlit run 09_Dashboard/app.py`. The dashboard includes Overview, Image Prediction, Feature Visualization, Batch Prediction, Prediction History, Model Comparison and K-Means Clustering. Batch prediction accepts up to 50 single images or 20 multi-object images, at most 10 MB each and 100 MB total; images are limited to 25 megapixels. History is kept only in the browser session and can disappear on refresh, reconnection or server restart.
 
 Classifier metrics recomputed from saved models on the test split are distinct from synthetic-scene detection results. The test set was reused during development, so test metrics are indicative rather than an untouched final evaluation. Detection results are from synthetic scenes, measured before the latest preprocessing and detection fixes (a 100-scene re-check showed no material change); real photos and scans have not been independently validated. A small targeted check on 17 supplied images (single-image correct 7/16 → 9/16, dogs 3/11 → 5/11, one-drawing counts 7/15 → 13/15) was used while developing the fixes and is **not** an independent test; see [REAL_SKETCH_EVALUATION.md](REAL_SKETCH_EVALUATION.md). The original trained models are unchanged. Touching or overlapping sketches can merge, and disconnected parts can split.

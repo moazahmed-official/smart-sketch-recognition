@@ -7,6 +7,7 @@ KNN, Linear SVM, the calibrated RBF SVM, Random Forest and the three K-Means mod
 
 | Setting | Value |
 |---|---|
+| Public URL | <https://smart-sketch-recognition.streamlit.app/> |
 | Repository | `moazahmed-official/smart-sketch-recognition` (GitHub redirects the old name `Pattern-Recognition`) |
 | Branch | `main` |
 | Main file path | `09_Dashboard/app.py` |
@@ -35,7 +36,7 @@ Expected digest of the Random Forest file:
 badbb405e2c8f50af9efe64c83af4d575f8132bb60a836959d329659577f1b50  random_forest_model.joblib  (224,090,951 bytes)
 ```
 
-## Steps to a public URL (each step needs your approval)
+## Steps used to reach the public URL (completed: the app is live at <https://smart-sketch-recognition.streamlit.app/>)
 
 1. **Commit and push** the deployment changes (new: `09_Dashboard/artifacts.py`, `09_Dashboard/requirements.txt`,
    `deployment/`, `tests/test_artifacts.py`; changed: `09_Dashboard/{data_access,ui,comparison_page,overview_page}.py`,

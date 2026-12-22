@@ -2,6 +2,8 @@
 
 **Pattern Recognition course project** · Classical machine learning · Computer vision · Streamlit
 
+**Live demo:** <https://smart-sketch-recognition.streamlit.app/> · **Source code:** <https://github.com/moazahmed-official/smart-sketch-recognition>
+
 A complete learning-focused pipeline for recognizing hand-drawn sketches, comparing feature representations and classical classifiers, exploring unsupervised clusters, and locating/counting multiple sketches in a composite image. A seven-page Streamlit dashboard connects to saved models and recorded evaluation results.
 
 > **Project scope:** Eight sketch classes only: `cat`, `dog`, `car`, `tree`, `house`, `bicycle`, `airplane`, and `fish`. Results are from the Google Quick, Draw! source and synthetic composite scenes. Performance on independently drawn paper sketches and photographs has **not yet been established**.
@@ -153,7 +155,7 @@ To regenerate the cross-validation and calibration files: `.venv/bin/python 03_C
 
 Open <http://localhost:8501>. Install dependencies **before** the demo day. A fresh setup was tested on Python 3.12; Windows has not been verified.
 
-**Optional model:** The Random Forest file (`random_forest_model.joblib`, approximately 224 MB uncompressed) is not in Git because it exceeds GitHub's 100 MB file limit; the other classifiers and the K-Means models are included. Without the file, the comparison page can show previously saved results but **cannot recompute that model's predictions**, and choosing Random Forest for a prediction reports the missing file. The model and its package are delivered **separately from GitHub**, as `random_forest_delivery.zip` with `random_forest_delivery.zip.sha256`; cloning or downloading the repository does not include them. For a complete live comparison, get both files from the team, check the ZIP against the checksum, and copy the model into `03_Classification/`. To check the file: `.venv/bin/python 03_Classification/verify_random_forest.py`.
+**Random Forest model:** the file (`random_forest_model.joblib`, approximately 224 MB) exceeds GitHub's 100 MB file limit, so it is not in Git. It is published as a GitHub Release asset (tag `models-v1`) and the app downloads it **on first use**, verifying its SHA-256 and size against `deployment/artifacts.json` (the live demo and a fresh clone both do this; the first Random Forest request can take about a minute). The other classifiers and the K-Means models are in the repository. If the download is impossible (offline), the comparison page shows previously saved results and choosing Random Forest for a prediction reports the missing file; the offline alternative is the separate `random_forest_delivery.zip` package (with `.sha256`) copied into `03_Classification/` and checked with `.venv/bin/python 03_Classification/verify_random_forest.py`.
 
 ## Repository map
 
@@ -167,6 +169,7 @@ Open <http://localhost:8501>. Install dependencies **before** the demo day. A fr
 07_Documentation/       Guides, figures, report, screenshots
 08_Detection/           Detection, composite scenes, evaluation tools
 09_Dashboard/           Streamlit app and modular pages
+deployment/             Cloud deployment notes, model-artifact manifest (SHA-256)
 .streamlit/             Dashboard theme and settings
 tests/                  Regression tests
 requirements.txt        Pinned dependencies
@@ -181,6 +184,7 @@ requirements.txt        Pinned dependencies
 - [Results](07_Documentation/RESULTS.md)
 - [Project structure](07_Documentation/PROJECT_STRUCTURE.md)
 - [Demo script](07_Documentation/DEMO.md)
+- [Deployment (Streamlit Community Cloud)](deployment/DEPLOYMENT.md)
 - [Real-sketch evaluation](07_Documentation/REAL_SKETCH_EVALUATION.md)
 - Presentation: [PowerPoint](07_Documentation/presentation/Smart_Sketch_Presentation.pptx) · [PDF](07_Documentation/presentation/Smart_Sketch_Presentation.pdf) · [speaker notes](07_Documentation/presentation/DEMO_SPEAKER_NOTES.md)
 - Real-sketch test: [guide](07_Documentation/real_sketch_test/REAL_SKETCH_TEST_GUIDE.md) · [tracker (Excel)](07_Documentation/real_sketch_test/Real_Sketch_Evaluation_Tracker.xlsx)
@@ -204,7 +208,7 @@ The repository includes an evaluator (`08_Detection/evaluate_real.py`); independ
 - Saved final classifiers were refitted on **13,600** train+validation drawings; K-Means and its scalers were fitted on **11,200** train drawings.
 - The test split was reused during diagnostics; benchmark figures are **indicative** rather than a new independent estimate.
 - Source notebooks contain Colab/Google Drive paths and are not necessary for dashboard inference.
-- **51 automated tests** pass and the seven pages were checked in headless Chrome (re-verified on the current commit after the preprocessing and detection fixes). Re-run the tests on your checkout:
+- **56 automated tests** pass and the seven pages were checked in headless Chrome (re-verified on the current commit; the deployed app was also opened as an anonymous visitor and its seven pages and the on-demand Random Forest were checked). Re-run the tests on your checkout:
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v

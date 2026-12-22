@@ -4,6 +4,8 @@ This is the full dashboard walkthrough. For the 10-minute slides-plus-demo talk,
 
 ## Before the talk
 
+The app is also live at <https://smart-sketch-recognition.streamlit.app/> (source: <https://github.com/moazahmed-official/smart-sketch-recognition>). Use it as a backup, or as the main demo if the network is reliable; the first Random Forest use downloads the 224 MB model (about a minute), so trigger it before the talk.
+
 ```sh
 .venv/bin/python 08_Detection/scenes.py --source test --set clean --scenes 12 --seed 42 --output demo_pages/clean
 .venv/bin/python 08_Detection/scenes.py --source test --set overlap --scenes 12 --seed 42 --output demo_pages/overlap

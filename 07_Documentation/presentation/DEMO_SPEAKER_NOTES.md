@@ -10,7 +10,7 @@
 .venv/bin/python -m streamlit run 09_Dashboard/app.py
 ```
 
-Open the dashboard pages once before presenting so the first load is done, and keep the files in an easy-to-reach folder.
+Open the dashboard pages once before presenting so the first load is done, and keep the files in an easy-to-reach folder. The same dashboard is deployed at <https://smart-sketch-recognition.streamlit.app/> (source: <https://github.com/moazahmed-official/smart-sketch-recognition>); it is a backup if the local run fails, and the first Random Forest use there downloads the 224 MB model, so trigger it beforehand.
 
 ## Slides
 
@@ -40,7 +40,7 @@ If there is time left, or someone asks: Feature Visualization, Batch Prediction 
 
 ## Conclusion (slide 10, 8:50–9:40)
 
-Three achievements: classification with HOG + RBF SVM (87.00% test accuracy), multi-object detection, classification and counting, and the interactive seven-page Streamlit dashboard. Limitations: cat/dog confusion, shaded dog sketches, touching or overlapping drawings and unknown objects remain hard, and there is no independent real-image evaluation. Next steps: independent tests on real drawings, better separation of overlapping objects, rejecting unknown input, and (with approval and new data) retraining on real-style drawings.
+Three achievements: classification with HOG + RBF SVM (87.00% test accuracy), multi-object detection, classification and counting, and the interactive seven-page Streamlit dashboard, deployed on Streamlit Community Cloud (the live demo and GitHub links are on the slide; say them aloud and point at the link panel). Limitations: cat/dog confusion, shaded dog sketches, touching or overlapping drawings and unknown objects remain hard, and there is no independent real-image evaluation. Next steps: independent tests on real drawings, better separation of overlapping objects, rejecting unknown input, and (with approval and new data) retraining on real-style drawings.
 
 ## Expected questions
 

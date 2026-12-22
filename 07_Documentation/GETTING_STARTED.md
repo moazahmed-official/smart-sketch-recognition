@@ -29,9 +29,11 @@ On Windows use `.venv\Scripts\python` in place of `.venv/bin/python` (not tested
 
 Open <http://localhost:8501>.
 
-## Random Forest model (delivered separately)
+## Random Forest model (downloaded on first use)
 
-`random_forest_model.joblib` is not on GitHub, so a clone does not have it. The team delivers it outside GitHub as `random_forest_delivery.zip` with `random_forest_delivery.zip.sha256`. With both files in the same folder (Linux):
+`random_forest_model.joblib` (224 MB) is not in Git, so a clone does not contain it. The app downloads it from the GitHub Release `models-v1` the first time Random Forest is needed (Random Forest prediction or Model Comparison) and verifies its SHA-256 before using it; this takes roughly a minute. The live demo (<https://smart-sketch-recognition.streamlit.app/>) behaves the same way.
+
+Offline alternative: the team also keeps it as `random_forest_delivery.zip` with `random_forest_delivery.zip.sha256`. With both files in the same folder (Linux):
 
 ```sh
 sha256sum -c random_forest_delivery.zip.sha256
@@ -58,7 +60,7 @@ Only load a model file that you received from the team: loading a joblib file ca
 | Install fails while building scikit-image | Wrong Python version. Recreate `.venv` with 3.12. |
 | `No module named streamlit` | Use `.venv/bin/python -m streamlit`, not a global `streamlit`. |
 | Port 8501 is in use | Add `--server.port 8502`. |
-| "Random Forest unavailable" on Model Comparison | Expected in a fresh clone: the model is too large for Git. Add it from the separate delivery package (see above). The other pages open without it; choosing Random Forest for a prediction reports the missing file. |
+| "Random Forest unavailable" on Model Comparison | The model is too large for Git and is downloaded on first use. This message appears if the download is impossible (offline or blocked): connect to the internet, or add the file from the offline delivery package (see above). The other pages open without it. |
 | "Required file is unavailable: …" | Restore the named file with Git, for example `git checkout -- <path>`. |
 | "No object detected" | The page has no visible ink, or the marks are too faint or tiny. Use dark ink on a plain light background. Solid dark bars at the image edge are ignored. |
 | "Unsupported colour mode" | Save the image as RGB (CMYK is not supported). |
