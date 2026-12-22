@@ -21,6 +21,7 @@ def setup():
     .badge {border-radius: 999px; padding: .15rem .55rem; font-size: .8rem;}
     .available {background: #dff3e7; color: #145b36;}
     .missing {background: #fce9e4; color: #893a29;}
+    .ondemand {background: #e5f2f5; color: #145369;}
     </style>""", unsafe_allow_html=True)
 
 
@@ -52,12 +53,17 @@ def chips(items):
 
 
 def badge(available):
+    if available == 'on demand':
+        return '<span class="badge ondemand">Downloads on first use</span>'
     status = 'available' if available else 'missing'
     return f'<span class="badge {status}">{status.title()}</span>'
 
 
 def friendly_error(exc):
     """Return a safe message; exception details remain in server logs."""
+    if hasattr(exc, 'user_message'):
+        logger.error('Model file unavailable: %s', exc.user_message)
+        return exc.user_message
     logger.error('Dashboard operation failed', exc_info=(type(exc), exc, exc.__traceback__))
     if isinstance(exc, FileNotFoundError) and exc.filename:
         import data_access

@@ -20,7 +20,7 @@ def render():
 - The test split was looked at repeatedly during the project, so results are indicative.
 - The initial training split contained 11,200 rows.''')
     results = {}
-    with st.spinner('Evaluating available saved models…'):
+    with st.spinner('Evaluating available saved models… (the Random Forest file is downloaded on first use, which can take a minute)'):
         for name, stem in data.MODELS.items():
             try:
                 results[name] = data.comparison(name)
@@ -35,7 +35,9 @@ def render():
                         except ValueError:
                             relative = 'required artifact'
                 st.warning(f'{name} unavailable: {relative} could not be loaded.')
-                if name == 'Random Forest' and not data.path(relative).exists():
+                if hasattr(exc, 'user_message'):
+                    st.caption(exc.user_message)
+                elif name == 'Random Forest' and not data.path(relative).exists():
                     st.caption('The Random Forest model exceeds GitHub’s size limit and is not in Git.')
                 if not data.path(f'03_Classification/{stem}_model.joblib').exists():
                     try:

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "note": "Model files. Entries with an \"asset\" are not stored in Git and are downloaded on first use from base_url (a GitHub Release).",
+  "base_url": "https://github.com/moazahmed-official/smart-sketch-recognition/releases/download/models-v1",
+  "artifacts": {
+    "03_Classification/best_pattern_recognition_model.joblib": {
+      "sha256": "8b91848fec410e4f229ecaac1a33447cdc7d94a9da2bfe87dccc3313bdedd7f4",
+      "size": 20589101
+    },
+    "03_Classification/rbf_svm_model.joblib": {
+      "sha256": "1e0128bffa51fb147ce3a2b983084b5a9eb612035b1352c5e812e841a5d29ca6",
+      "size": 20589076
+    },
+    "03_Classification/calibrated_rbf_svm_model.joblib": {
+      "sha256": "cbb2d973a63ca6b7767d34773dd9a8a0ceecbd7023f54226e2d1ade3e996f1f0",
+      "size": 8517829
+    },
+    "03_Classification/knn_model.joblib": {
+      "sha256": "73af67d6d0fe7573ffeef1f03a931952ea92cfd324c2b3936acdc5586ef3b00f",
+      "size": 17743890
+    },
+    "03_Classification/linear_svm_model.joblib": {
+      "sha256": "68e2039f5e6d3fab505986158195d145de2fc3d8b214deff5e96c834ec49fbaf",
+      "size": 30175
+    },
+    "03_Classification/random_forest_model.joblib": {
+      "sha256": "badbb405e2c8f50af9efe64c83af4d575f8132bb60a836959d329659577f1b50",
+      "size": 224090951,
+      "asset": "random_forest_model.joblib"
+    },
+    "04_KMeans/Pixel_kmeans.pkl": {
+      "sha256": "37dfd25ef2e20897d996f8bef7b2b7cc1909c606cfeaac0b5a5f4b4409a08e3e",
+      "size": 70615
+    },
+    "04_KMeans/Pixel_scaler.pkl": {
+      "sha256": "e3fe311f095081a2e37568ed66c93d01110733de04f2edc26e8e2f75f8b94682",
+      "size": 19431
+    },
+    "04_KMeans/HOG_kmeans.pkl": {
+      "sha256": "6d575c477782f3b45eb35698bb2d8042a29c9fe1acadaed7136a11b7d7dd5a77",
+      "size": 50711
+    },
+    "04_KMeans/HOG_scaler.pkl": {
+      "sha256": "fd176cbf45787cf7b514c204f223b879ca901ab7ca51786ef61ad7a241723b32",
+      "size": 8391
+    },
+    "04_KMeans/Shape_kmeans.pkl": {
+      "sha256": "d86cd8ced6c6de062c227479778489fc652ecb02351ab5a2f58db87b42d67d51",
+      "size": 46103
+    },
+    "04_KMeans/Shape_scaler.pkl": {
+      "sha256": "3f3e87a7a43c7136a9100410af3e334ff541f1e76e750ef4f435058353bed385",
+      "size": 903
+    }
+  }
+}

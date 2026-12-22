@@ -1,8 +1,11 @@
 """Artifact access and computations for the dashboard, without UI calls."""
+import gc
 import io
 import json
 import re
 import sys
+import threading
+from contextlib import nullcontext
 from pathlib import Path
 
 import joblib
@@ -21,6 +24,7 @@ from sklearn.metrics import (
 BASE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE_DIR / '03_Classification'))
 sys.path.insert(0, str(BASE_DIR / '08_Detection'))
+import artifacts
 import detector
 import inference
 from preprocessing import InvalidImageError
@@ -37,6 +41,34 @@ def path(relative):
     return BASE_DIR / relative
 
 
+# The Random Forest needs several hundred MB once loaded. It is therefore loaded
+# for one operation at a time, under this lock, and released afterwards instead of
+# being kept in the cache, so that memory stays within small hosting limits.
+_FOREST_LOCK = threading.Lock()
+
+
+def _is_forest(filename):
+    return 'random_forest' in Path(filename).name
+
+
+def model_path(stem):
+    """Path of a saved classifier; fetches a hosted one (Random Forest) first."""
+    return artifacts.ensure(f'03_Classification/{stem}_model.joblib')
+
+
+def load_saved(filename):
+    """Load a saved model; the large Random Forest is memory-mapped to save RAM."""
+    mmap = 'r' if _is_forest(filename) else None
+    return joblib.load(filename, mmap_mode=mmap)
+
+
+def artifacts_hosted(relative):
+    try:
+        return artifacts.is_hosted(relative)
+    except (OSError, ValueError, KeyError):
+        return False
+
+
 def stamp(filename):
     filename = Path(filename)
     return str(filename), filename.stat().st_mtime_ns
@@ -49,19 +81,21 @@ def overview():
     for split in ('train', 'val', 'test'):
         filename = path(f'01_Data_Preparation/splits/y_{split}.npy')
         sizes[split] = len(np.load(filename, mmap_mode='r'))
-    artifacts = {
+    files = {
         'Class names': '01_Data_Preparation/class_names.json',
         'Best model metadata': '03_Classification/model_metadata.json',
         'Prediction model': '03_Classification/best_pattern_recognition_model.joblib',
         'Test HOG features': '02_Feature_Extraction/X_test_hog.npy',
     }
     for name, stem in MODELS.items():
-        artifacts[name] = f'03_Classification/{stem}_model.joblib'
+        files[name] = f'03_Classification/{stem}_model.joblib'
     for name in ('Pixel', 'HOG', 'Shape'):
-        artifacts[f'{name} clustering model'] = f'04_KMeans/{name}_kmeans.pkl'
-        artifacts[f'{name} clustering scaler'] = f'04_KMeans/{name}_scaler.pkl'
+        files[f'{name} clustering model'] = f'04_KMeans/{name}_kmeans.pkl'
+        files[f'{name} clustering scaler'] = f'04_KMeans/{name}_scaler.pkl'
     return names, metadata, sizes, {
-        name: path(filename).exists() for name, filename in artifacts.items()
+        name: True if path(filename).exists() else
+        ('on demand' if artifacts_hosted(filename) else False)
+        for name, filename in files.items()
     }
 
 
@@ -130,11 +164,19 @@ def saved_report(name):
 
 @st.cache_data(max_entries=16, show_spinner=False)
 def _comparison(model_stamp, x_stamp, y_stamp, names_stamp):
-    model_data = joblib.load(model_stamp[0])
+    with _FOREST_LOCK if _is_forest(model_stamp[0]) else nullcontext():
+        return _evaluate(model_stamp, x_stamp, y_stamp, names_stamp)
+
+
+def _evaluate(model_stamp, x_stamp, y_stamp, names_stamp):
+    model_data = load_saved(model_stamp[0])
     x = np.load(x_stamp[0], mmap_mode='r')
     y = np.load(y_stamp[0], mmap_mode='r')
     names = json.loads(Path(names_stamp[0]).read_text())
     prediction = model_data['model'].predict(x)
+    saved_accuracy, saved_f1 = model_data['test_accuracy'], model_data['test_weighted_f1']
+    del model_data
+    gc.collect()  # release the model before the next one is loaded
     labels = np.arange(len(names))
     precision, recall, f1, support = precision_recall_fscore_support(
         y, prediction, labels=labels, zero_division=0
@@ -144,8 +186,8 @@ def _comparison(model_stamp, x_stamp, y_stamp, names_stamp):
     return {
         'accuracy': accuracy, 'precision': precision.mean(), 'recall': recall.mean(),
         'f1': f1.mean(), 'weighted_f1': weighted,
-        'saved_accuracy': model_data['test_accuracy'],
-        'saved_weighted_f1': model_data['test_weighted_f1'],
+        'saved_accuracy': saved_accuracy,
+        'saved_weighted_f1': saved_f1,
         'matrix': confusion_matrix(y, prediction, labels=labels),
         'per_class': pd.DataFrame({'Class': names, 'Precision': precision,
                                    'Recall': recall, 'F1': f1, 'Support': support}),
@@ -153,7 +195,7 @@ def _comparison(model_stamp, x_stamp, y_stamp, names_stamp):
 
 
 def comparison(name):
-    model = path(f'03_Classification/{MODELS[name]}_model.joblib')
+    model = model_path(MODELS[name])
     features = path('02_Feature_Extraction/X_test_hog.npy')
     labels = path('01_Data_Preparation/splits/y_test.npy')
     names = path('01_Data_Preparation/class_names.json')
@@ -225,7 +267,7 @@ def upload_cluster(data, feature):
 
 @st.cache_resource(max_entries=8, show_spinner=False)
 def _load_model(model_stamp):
-    return joblib.load(model_stamp[0])
+    return load_saved(model_stamp[0])
 
 
 def predict_classifier(data, classifier):
@@ -236,10 +278,19 @@ def predict_classifier(data, classifier):
     if features is None:
         return {'status': 'no_object', 'predicted_class': None, 'top3': []}
     stem = 'calibrated_rbf_svm' if classifier == 'RBF SVM (calibrated)' else MODELS[classifier]
-    filename = path(f'03_Classification/{stem}_model.joblib')
-    if not filename.exists():
-        raise FileNotFoundError(2, 'Model file missing', str(filename))
-    saved = _load_model(stamp(filename))
+    filename = model_path(stem)
+    if _is_forest(filename):
+        with _FOREST_LOCK:
+            saved = load_saved(filename)
+            try:
+                return _classify(saved, features, classifier)
+            finally:
+                del saved
+                gc.collect()
+    return _classify(_load_model(stamp(filename)), features, classifier)
+
+
+def _classify(saved, features, classifier):
     model, names = saved['model'], saved['class_names']
     classes = np.asarray(model.classes_)
     probability = classifier != 'Linear SVM'

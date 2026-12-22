@@ -24,6 +24,11 @@ def png(image):
     return output.getvalue()
 
 
+def absent_forest(stem):
+    """Stand-in for a Random Forest that is missing and cannot be downloaded."""
+    raise data.artifacts.ArtifactUnavailable(f'03_Classification/{stem}_model.joblib', 'download failed (HTTP 404).')
+
+
 class PhaseFDashboardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -64,8 +69,7 @@ class PhaseFDashboardTests(unittest.TestCase):
                 np.testing.assert_allclose(result['probabilities'], expected)
                 self.assertAlmostEqual(sum(result['probabilities']), 1)
                 self.assertEqual(result['class_index'], model.classes_[np.argmax(expected)])
-        original = data.path
-        with patch.object(data, 'path', side_effect=lambda p: Path('/tmp/missing-random-forest.joblib') if 'random_forest_model' in str(p) else original(p)):
+        with patch.object(data, 'model_path', side_effect=absent_forest):
             with self.assertRaises(FileNotFoundError): data.predict_classifier(self.content, 'Random Forest')
 
     def render_prediction(self, classifier):
@@ -110,8 +114,7 @@ class PhaseFDashboardTests(unittest.TestCase):
                     self.assertIn('Predicted probability', text)
 
     def test_rendered_missing_random_forest(self):
-        original = data.path
-        with patch.object(data, 'path', side_effect=lambda p: ROOT / 'absent' / p if 'random_forest' in p else original(p)):
+        with patch.object(data, 'model_path', side_effect=absent_forest):
             app, text = self.render_prediction('Random Forest')
         self.assertIn('random_forest_model.joblib', text)
 

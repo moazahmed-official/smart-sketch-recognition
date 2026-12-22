@@ -49,7 +49,7 @@ def render():
             for column, (title, description) in zip(st.columns(3), descriptions[start:start + 3]):
                 with column:
                     section_card(title, description)
-        available = sum(artifacts.values())
+        available = sum(value is True or value == 'on demand' for value in artifacts.values())
         with st.expander(f'Artifact availability · {available} of {len(artifacts)} available'):
             for name, present in artifacts.items():
                 st.markdown(f'{html.escape(name)} &nbsp; {badge(present)}', unsafe_allow_html=True)
